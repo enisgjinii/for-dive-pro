@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import Image from "next/image"
 
 export function MobileAppSection() {
   return (
@@ -40,10 +41,22 @@ export function MobileAppSection() {
           <div className="relative">
             <div className="flex space-x-4 justify-center">
               <div className="floating-animation">
-                <img src="/mobile-app-interface-diving-logbook-dark-blue-them.jpg" alt="Mobile app interface" className="underwater-glow" />
+                <Image
+                  src="/mobile-app-interface-diving-logbook-dark-blue-them.jpg"
+                  alt="Mobile app interface"
+                  width={300}
+                  height={600}
+                  className="underwater-glow"
+                />
               </div>
               <div className="floating-animation" style={{ animationDelay: "2s" }}>
-                <img src="/dive-analytics-mobile-app-interface-underwater-dat.jpg" alt="Dive analytics interface" className="underwater-glow" />
+                <Image
+                  src="/dive-analytics-mobile-app-interface-underwater-dat.jpg"
+                  alt="Dive analytics interface"
+                  width={300}
+                  height={600}
+                  className="underwater-glow"
+                />
               </div>
             </div>
           </div>

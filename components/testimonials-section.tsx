@@ -1,3 +1,5 @@
+import Image from "next/image"
+
 export function TestimonialsSection() {
   const testimonials = [
     {
@@ -44,14 +46,16 @@ export function TestimonialsSection() {
           {testimonials.map((testimonial, index) => (
             <div key={index} className="space-y-4">
               <div className="aspect-square overflow-hidden rounded-lg">
-                <img
+                <Image
                   src={testimonial.image || "/placeholder.svg"}
                   alt={testimonial.author}
+                  width={300}
+                  height={300}
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                 />
               </div>
               <div className="space-y-2">
-                <p className="text-sm text-muted-foreground italic text-pretty">"{testimonial.quote}"</p>
+                <p className="text-sm text-muted-foreground italic text-pretty">&ldquo;{testimonial.quote}&rdquo;</p>
                 <p className="text-sm font-medium">{testimonial.author}</p>
               </div>
             </div>

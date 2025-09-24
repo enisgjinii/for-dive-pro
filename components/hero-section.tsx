@@ -15,9 +15,7 @@ export function HeroSection() {
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
             <h1 className="text-5xl lg:text-6xl font-light text-white leading-tight">
-              THE ONLY <span className="font-bold">DIVE COMPUTER</span> THAT
-              <br />
-              SEES YOU THROUGH
+              Dive Smarter. Sea Better. Stay Safer.
             </h1>
             <p className="text-lg text-white/80 max-w-lg">
               Your vitals, dive data & insights seamlessly projected, without breaking your flow.

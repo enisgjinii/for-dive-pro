@@ -1,11 +1,14 @@
+import Image from "next/image"
+
 export function UnderwaterScene() {
   return (
     <section className="py-24 relative overflow-hidden">
       <div className="absolute inset-0">
-        <img
+        <Image
           src="/underwater-scene-with-divers-exploring-coral-reef-.jpg"
           alt="Underwater diving scene"
-          className="w-full h-full object-cover opacity-60"
+          fill
+          className="object-cover opacity-60"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
       </div>
