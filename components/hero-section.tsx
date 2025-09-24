@@ -24,9 +24,9 @@ export function HeroSection() {
             </p>
           </div>
 
-          <div className="relative flex items-center justify-center">
+          {/* <div className="relative flex items-center justify-center">
             {/* Diving mask */}
-            <div className="relative">
+            {/* <div className="relative">
               <img
                 src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-VvdXapeaRe3TlKB5sFdilDXq7desy4.png"
                 alt="Diving mask with HUD display"
@@ -35,7 +35,7 @@ export function HeroSection() {
             </div>
 
             <div className="absolute top-1/3 right-0 text-white/60 text-sm">∅ 20 m</div>
-          </div>
+          </div> */}
         </div>
       </div>
     </section>
