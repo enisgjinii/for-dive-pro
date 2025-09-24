@@ -1,3 +1,5 @@
+import { DiveproMaskCanvas } from './DiveproMaskCanvas'
+
 export function HeroSection() {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -24,18 +26,12 @@ export function HeroSection() {
             </p>
           </div>
 
-          {/* <div className="relative flex items-center justify-center">
-            {/* Diving mask */}
-            {/* <div className="relative">
-              <img
-                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-VvdXapeaRe3TlKB5sFdilDXq7desy4.png"
-                alt="Diving mask with HUD display"
-                className="w-full max-w-2xl"
-              />
+          <div className="relative flex items-center justify-center min-h-[400px]">
+            {/* 3D Model Canvas */}
+            <div className="w-full max-w-2xl h-[400px] bg-blue-950/60 rounded-xl flex items-center justify-center border-2 border-blue-800 shadow-lg overflow-hidden">
+              <DiveproMaskCanvas />
             </div>
-
-            <div className="absolute top-1/3 right-0 text-white/60 text-sm">∅ 20 m</div>
-          </div> */}
+          </div>
         </div>
       </div>
     </section>

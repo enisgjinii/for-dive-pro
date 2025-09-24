@@ -9,6 +9,7 @@
 
 # production
 /build
+public/models/Divepro_Mask.obj
 
 # debug
 npm-debug.log*
