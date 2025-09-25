@@ -25,7 +25,7 @@ export function FeaturesSection() {
   ]
 
   return (
-    <section className="py-24 bg-card/30">
+    <section className="py-24">
       <div className="container mx-auto px-6">
         <div className="text-center space-y-4 mb-16">
           <h2 className="text-4xl lg:text-5xl font-bold text-balance">Engineered for the Deep</h2>
