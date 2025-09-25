@@ -6,11 +6,15 @@ import { MobileAppSection } from "@/components/mobile-app-section"
 import { Footer } from "@/components/footer"
 import { DepthScrollBar } from "@/components/depth-scroll-bar"
 import { DepthSection, DepthTransition } from "@/components/depth-section"
+import { ScrollingDiveModel } from "@/components/scrolling-dive-model"
 
 export default function Home() {
   return (
     <main className="relative">
       <Navigation />
+      
+      {/* Scrolling 3D Model */}
+      <ScrollingDiveModel />
       
       {/* Depth-aware sections */}
       <DepthSection depthLevel={0}>

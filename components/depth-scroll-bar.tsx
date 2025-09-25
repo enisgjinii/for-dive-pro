@@ -61,17 +61,18 @@ export function DepthScrollBar({ className }: DepthScrollBarProps) {
 
   return (
     <div className={cn(
-      "fixed right-6 top-1/2 -translate-y-1/2 z-50",
+      "fixed right-2 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 z-50",
+      "hidden md:block", // Hide on mobile devices
       className
     )}>
       {/* Vertical line */}
-      <div className="relative h-80 w-px bg-white/30">
+      <div className="relative h-60 sm:h-80 w-px bg-white/30">
         {/* Depth markers */}
         {DEPTH_LEVELS.map((level, index) => (
           <button
             key={level.id}
             onClick={() => scrollToDepth(index)}
-            className="absolute right-2 flex items-center"
+            className="absolute right-2 flex items-center group"
             style={{
               top: `${(index / (DEPTH_LEVELS.length - 1)) * 100}%`,
               transform: 'translateY(-50%)'
@@ -79,12 +80,12 @@ export function DepthScrollBar({ className }: DepthScrollBarProps) {
           >
             <div 
               className={cn(
-                "w-2 h-2 rounded-full transition-all duration-300",
+                "w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full transition-all duration-300",
                 currentDepth === index ? "bg-cyan-400 scale-150" : "bg-white/50"
               )}
             />
             <span className={cn(
-              "ml-3 text-sm font-mono transition-all duration-300",
+              "ml-2 sm:ml-3 text-xs sm:text-sm font-mono transition-all duration-300 whitespace-nowrap",
               currentDepth === index ? "text-cyan-400 font-bold" : "text-white/70"
             )}>
               {level.depth}m
@@ -94,8 +95,8 @@ export function DepthScrollBar({ className }: DepthScrollBarProps) {
       </div>
 
       {/* Current depth display */}
-      <div className="mt-4 text-center">
-        <div className="text-lg font-mono font-bold text-cyan-400">
+      <div className="mt-3 sm:mt-4 text-center">
+        <div className="text-base sm:text-lg font-mono font-bold text-cyan-400">
           {currentRealDepth}m
         </div>
       </div>

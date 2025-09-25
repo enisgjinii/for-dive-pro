@@ -5,11 +5,12 @@ import { Scene, Engine, ArcRotateCamera, HemisphericLight, Vector3, MeshBuilder,
 import { OBJFileLoader } from '@babylonjs/loaders/OBJ'
 import '@babylonjs/loaders/OBJ'
 
-type CameraData = {
-  position: [number, number, number]
-  rotation: [number, number, number]
-  zoom: number
-  target: [number, number, number]
+// Define CameraData interface
+interface CameraData {
+  position: number[];
+  rotation: number[];
+  zoom: number;
+  target: number[];
 }
 
 function SceneComponent({ setCameraData, setIsLoading }: { setCameraData: (data: CameraData) => void, setIsLoading: (loading: boolean) => void }) {
@@ -69,7 +70,7 @@ function SceneComponent({ setCameraData, setIsLoading }: { setCameraData: (data:
         rotation: [
           camera.alpha || 0,
           camera.beta || 0,
-          camera.gamma || 0
+          0
         ],
         zoom: camera.radius || 5,
         target: [camera.target.x, camera.target.y, camera.target.z]
@@ -94,7 +95,7 @@ function SceneComponent({ setCameraData, setIsLoading }: { setCameraData: (data:
       window.removeEventListener('resize', handleResize)
       engine.dispose()
     }
-  }, [setCameraData])
+  }, [])
 
   return <canvas ref={canvasRef} style={{ width: '100%', height: '100%' }} />
 }
