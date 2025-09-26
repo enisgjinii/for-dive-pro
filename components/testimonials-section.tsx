@@ -1,84 +1,92 @@
 'use client'
 
-import Image from "next/image"
+import { DiveproMaskCanvas } from './DiveproMaskCanvas'
 import { useElementInView } from './hooks/use-scroll-animation'
 
 export function TestimonialsSection() {
   const { isInView, setElement } = useElementInView()
-  const testimonials = [
-    {
-      image: "/professional-diver-underwater-portrait-scuba-gear.jpg",
-      quote: "The precision and reliability of this dive computer saved my life during a technical cave dive.",
-      author: "Sarah Chen, Technical Dive Instructor",
-    },
-    {
-      image: "/marine-biologist-underwater-research-diving-equipm.jpg",
-      quote: "Essential tool for our marine research expeditions. The data accuracy is unmatched.",
-      author: "Dr. Marcus Rodriguez, Marine Biologist",
-    },
-    {
-      image: "/commercial-diver-professional-underwater-welding.jpg",
-      quote: "After 20 years of commercial diving, this is the most advanced computer I've used.",
-      author: "James Thompson, Commercial Diver",
-    },
-    {
-      image: "/underwater-photographer-diving-with-camera-equipme.jpg",
-      quote: "Perfect companion for underwater photography expeditions. Never lets me down.",
-      author: "Elena Vasquez, Underwater Photographer",
-    },
-    {
-      image: "/dive-master-instructor-teaching-students-underwate.jpg",
-      quote: "I recommend this to all my students. The safety features are industry-leading.",
-      author: "Captain Mike Foster, Dive Master",
-    },
-  ]
-
+  
   return (
-    <section className="py-24 relative overflow-hidden">
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/30 via-transparent to-slate-900/30"></div>
+    <section className="min-h-screen relative overflow-hidden flex items-center justify-center">
+      {/* Simple dark overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/70 via-gray-900/80 to-black/90"></div>
       
-      <div className="container mx-auto px-6 relative z-10" ref={setElement}>
-        <div className={`text-center space-y-4 mb-16 transition-all duration-1000 ease-out ${
-          isInView 
-            ? 'opacity-100 translate-y-0' 
-            : 'opacity-0 translate-y-10'
-        }`}>
-          <h2 className="text-4xl lg:text-5xl font-bold text-balance">
-            Real Stories from Divers Who Saw the Difference
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-pretty">
-            Trusted by professionals across every diving discipline, from recreational to the most extreme technical
-            dives.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-6">
-          {testimonials.map((testimonial, index) => (
-            <div 
-              key={index} 
-              className={`space-y-4 transition-all duration-700 ease-out ${
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10" ref={setElement}>
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+          {/* Left side - Content matching the second image style */}
+          <div className={`space-y-8 lg:space-y-12 text-center lg:text-left transition-all duration-1000 ease-out ${
+            isInView 
+              ? 'opacity-100 translate-x-0' 
+              : 'opacity-0 -translate-x-20'
+          }`}>
+            <div className="space-y-6">
+              <h2 className={`text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-light text-white leading-tight drop-shadow-2xl transition-all duration-1200 ease-out ${
                 isInView 
-                  ? 'opacity-100 translate-y-0 scale-100' 
-                  : 'opacity-0 translate-y-20 scale-95'
-              }`}
-              style={{ transitionDelay: `${index * 150}ms` }}
-            >
-              <div className="aspect-square overflow-hidden rounded-lg shadow-lg">
-                <Image
-                  src={testimonial.image || "/placeholder.svg"}
-                  alt={testimonial.author}
-                  width={300}
-                  height={300}
-                  className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
-                />
+                  ? 'opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-10'
+              }`}>
+                <span className="block">AUGMENTED</span>
+                <span className="block">REALITY</span>
+                <span className="block text-gray-400 font-medium">DISPLAY</span>
+              </h2>
+              
+              <p className={`text-lg sm:text-xl lg:text-2xl text-white/90 leading-relaxed drop-shadow-lg max-w-2xl transition-all duration-1000 ease-out delay-300 ${
+                isInView 
+                  ? 'opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-10'
+              }`}>
+                The only dive computer built to show your heart rate, oxygen saturation & much more in real-time.
+              </p>
+            </div>
+            
+            {/* Simplified AR features */}
+            <div className={`space-y-4 max-w-lg transition-opacity duration-500 ${
+              isInView ? 'opacity-100' : 'opacity-0'
+            }`}>
+              <div className="flex items-center space-x-4 p-4 bg-black/20 rounded-lg border border-gray-400/20">
+                <div className="w-3 h-3 bg-green-400 rounded-full"></div>
+                <span className="text-white font-medium">Real-time biometric monitoring</span>
               </div>
-              <div className="space-y-2">
-                <p className="text-sm text-muted-foreground italic text-pretty">&ldquo;{testimonial.quote}&rdquo;</p>
-                <p className="text-sm font-medium">{testimonial.author}</p>
+              <div className="flex items-center space-x-4 p-4 bg-black/20 rounded-lg border border-gray-400/20">
+                <div className="w-3 h-3 bg-blue-400 rounded-full"></div>
+                <span className="text-white font-medium">Augmented reality overlay</span>
+              </div>
+              <div className="flex items-center space-x-4 p-4 bg-black/20 rounded-lg border border-gray-400/20">
+                <div className="w-3 h-3 bg-purple-400 rounded-full"></div>
+                <span className="text-white font-medium">Hands-free operation</span>
               </div>
             </div>
-          ))}
+          </div>
+
+          {/* Right side - Simplified AR diving mask */}
+          <div className={`relative min-h-[500px] lg:min-h-[600px] flex items-center justify-center transition-opacity duration-500 ${
+            isInView ? 'opacity-100' : 'opacity-0'
+          }`}>
+            {/* Main AR mask container */}
+            <div className="relative w-full max-w-lg h-[500px] lg:h-[600px] rounded-2xl overflow-hidden">
+              <DiveproMaskCanvas />
+              
+              {/* Simple AR interface overlays */}
+              <div className="absolute inset-0 pointer-events-none">
+                {/* Top left - System status */}
+                <div className="absolute top-6 left-6 bg-black/40 rounded-lg px-3 py-2 border border-gray-400/30">
+                  <div className="text-xs text-gray-400 font-mono mb-1">AR STATUS</div>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                    <div className="text-sm text-white font-semibold">ACTIVE</div>
+                  </div>
+                </div>
+                
+                {/* Bottom right - Data display */}
+                <div className="absolute bottom-6 right-6">
+                  <div className="bg-black/40 rounded-lg px-3 py-2 border border-gray-400/30">
+                    <div className="text-xs text-gray-400 font-mono mb-1">VIEW MODE</div>
+                    <div className="text-sm text-white font-semibold">AR ENHANCED</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

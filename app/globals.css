@@ -9,10 +9,59 @@ html {
   scroll-snap-type: y proximity;
 }
 
-/* Enhanced smooth transitions for all elements */
+/* Base responsive setup */
+body {
+  overflow-x: hidden;
+}
+
+/* Simplified transitions for better performance */
 * {
-  transition-property: transform, opacity, background-color, border-color, text-decoration-color, fill, stroke;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-property: opacity, background-color, border-color;
+  transition-timing-function: ease;
+  transition-duration: 0.2s;
+}
+
+/* Responsive container improvements */
+.container {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container {
+    max-width: 640px;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 768px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    max-width: 1024px;
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container {
+    max-width: 1280px;
+  }
+}
+
+@media (min-width: 1536px) {
+  .container {
+    max-width: 1536px;
+  }
 }
 
 /* Depth scroll effects */
@@ -45,6 +94,112 @@ html {
   }
   50% {
     transform: translateY(-10px);
+  }
+}
+
+/* Responsive improvements */
+@media (max-width: 640px) {
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+/* Custom gradient utilities */
+.bg-gradient-radial {
+  background: radial-gradient(circle, var(--tw-gradient-stops));
+}
+
+/* Removed heavy animations for better performance */
+
+/* Enhanced mobile responsiveness */
+@media (max-width: 768px) {
+  .min-h-screen {
+    min-height: 100vh;
+    min-height: 100dvh; /* Dynamic viewport height for mobile */
+  }
+  
+  /* Improve touch targets on mobile */
+  button, a {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Smooth section transitions */
+.depth-section {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  transition: all 0.5s ease-in-out;
+}
+
+/* Mobile-specific improvements */
+@media (max-width: 640px) {
+  h1 {
+    line-height: 1.1;
+  }
+  
+  .text-4xl {
+    font-size: 2rem;
+    line-height: 2.25rem;
+  }
+  
+  .text-5xl {
+    font-size: 2.5rem;
+    line-height: 2.75rem;
+  }
+  
+  .text-6xl {
+    font-size: 3rem;
+    line-height: 3.25rem;
+  }
+  
+  .text-7xl {
+    font-size: 3.5rem;
+    line-height: 3.75rem;
+  }
+  
+  .text-8xl {
+    font-size: 4rem;
+    line-height: 4.25rem;
+  }
+}
+
+/* Tablet responsiveness */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+/* Ultra-wide screen support */
+@media (min-width: 1920px) {
+  .container {
+    max-width: 1800px;
+  }
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .bg-black\/20 {
+    background-color: rgba(0, 0, 0, 0.8);
+  }
+  
+  .border-white\/10 {
+    border-color: rgba(255, 255, 255, 0.5);
   }
 }
 
