@@ -9,6 +9,12 @@ html {
   scroll-snap-type: y proximity;
 }
 
+/* Enhanced smooth transitions for all elements */
+* {
+  transition-property: transform, opacity, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 /* Depth scroll effects */
 .depth-section {
   scroll-snap-align: start;
@@ -42,12 +48,68 @@ html {
   }
 }
 
+@keyframes wave {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%) skewX(-15deg);
+  }
+  100% {
+    transform: translateX(200%) skewX(-15deg);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .depth-particle {
   animation: float 3s ease-in-out infinite;
 }
 
 .depth-glow {
   filter: drop-shadow(0 0 20px currentColor);
+}
+
+.animate-wave {
+  animation: wave 8s linear infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 2s linear infinite;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.6s ease-out forwards;
 }
 
 @keyframes fade-in {

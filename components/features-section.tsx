@@ -1,65 +1,55 @@
-import { Card, CardContent } from "@/components/ui/card"
+'use client'
+
+import { DiveproMaskCanvas } from './DiveproMaskCanvas'
+import { useElementInView } from './hooks/use-scroll-animation'
 
 export function FeaturesSection() {
-  const features = [
-    {
-      title: "Advanced Algorithms",
-      description: "Proprietary decompression algorithms ensure safe ascent profiles for every dive.",
-      icon: "🧮",
-    },
-    {
-      title: "Wireless Connectivity",
-      description: "Seamlessly sync dive data with our mobile app and cloud platform.",
-      icon: "📡",
-    },
-    {
-      title: "Extended Battery Life",
-      description: "Up to 50 hours of continuous diving with our advanced power management.",
-      icon: "🔋",
-    },
-    {
-      title: "Professional Grade",
-      description: "Built to withstand extreme conditions and trusted by dive professionals worldwide.",
-      icon: "⚡",
-    },
-  ]
-
+  const { isInView, setElement } = useElementInView()
   return (
     <section data-section="features" className="py-16 sm:py-24 relative overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6">
+      {/* Ocean background with animated waves */}
+      <div className="absolute inset-0 bg-gradient-to-b from-blue-900/80 via-blue-800/60 to-blue-900/80">
+        <div className="absolute inset-0 opacity-30">
+          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-transparent via-blue-400/20 to-transparent animate-pulse"></div>
+          <div className="absolute top-1/4 left-0 w-full h-32 bg-gradient-to-r from-transparent via-blue-300/10 to-transparent animate-pulse" style={{animationDelay: '1s'}}></div>
+          <div className="absolute bottom-1/4 left-0 w-full h-24 bg-gradient-to-r from-transparent via-blue-500/15 to-transparent animate-pulse" style={{animationDelay: '2s'}}></div>
+        </div>
+      </div>
+      
+      <div className="container mx-auto px-4 sm:px-6 relative z-10" ref={setElement}>
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-          {/* Left side - Space for animated 3D model (hidden on mobile) */}
-          <div className="relative min-h-[300px] lg:min-h-[400px] hidden lg:flex items-center justify-center">
-            <div className="text-center text-white/30">
-              <div className="text-lg font-mono mb-2">3D Model arrives here</div>
-              <div className="text-sm">via scroll animation</div>
+          {/* Left side - 3D Model */}
+          <div className={`relative min-h-[400px] lg:min-h-[500px] flex items-center justify-center transition-all duration-1000 ease-out ${
+            isInView 
+              ? 'opacity-100 translate-x-0 scale-100' 
+              : 'opacity-0 -translate-x-20 scale-95'
+          }`}>
+            <div className="w-full max-w-lg h-[400px] lg:h-[500px] rounded-xl overflow-hidden shadow-2xl">
+              <DiveproMaskCanvas />
             </div>
           </div>
 
           {/* Right side - Content */}
-          <div className="space-y-6 lg:space-y-8">
+          <div className={`space-y-6 lg:space-y-8 transition-all duration-1000 ease-out ${
+            isInView 
+              ? 'opacity-100 translate-x-0' 
+              : 'opacity-0 translate-x-20'
+          }`}>
             <div className="text-center lg:text-left space-y-4">
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-balance text-white">Engineered for the Deep</h2>
-              <p className="text-base sm:text-lg lg:text-xl text-white/70 text-pretty max-w-2xl mx-auto lg:mx-0">
-                Every component designed with precision to deliver unmatched performance in the most demanding underwater
-                environments.
+              <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-bold text-balance text-white drop-shadow-lg transition-all duration-1200 ease-out ${
+                isInView 
+                  ? 'opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-10'
+              }`}>
+                REAL-TIME VITALS MONITORING
+              </h2>
+              <p className={`text-base sm:text-lg lg:text-xl text-white/80 text-pretty max-w-2xl mx-auto lg:mx-0 drop-shadow-md transition-all duration-1000 ease-out delay-300 ${
+                isInView 
+                  ? 'opacity-100 translate-y-0' 
+                  : 'opacity-0 translate-y-10'
+              }`}>
+                Vitals, dive data, and alerts discreetly projected. Always visible, never in your way.
               </p>
-            </div>
-
-            {/* Feature cards - responsive grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-              {features.map((feature, index) => (
-                <Card
-                  key={index}
-                  className="bg-white/5 backdrop-blur-sm border-white/10 hover:bg-white/10 transition-all duration-300"
-                >
-                  <CardContent className="p-4 sm:p-6 space-y-3">
-                    <div className="text-xl sm:text-2xl">{feature.icon}</div>
-                    <h3 className="text-base sm:text-lg font-semibold text-white">{feature.title}</h3>
-                    <p className="text-white/60 text-sm sm:text-base">{feature.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
             </div>
           </div>
         </div>

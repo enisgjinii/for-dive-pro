@@ -1,6 +1,10 @@
+'use client'
+
 import Image from "next/image"
+import { useElementInView } from './hooks/use-scroll-animation'
 
 export function TestimonialsSection() {
+  const { isInView, setElement } = useElementInView()
   const testimonials = [
     {
       image: "/professional-diver-underwater-portrait-scuba-gear.jpg",
@@ -30,9 +34,16 @@ export function TestimonialsSection() {
   ]
 
   return (
-    <section className="py-24">
-      <div className="container mx-auto px-6">
-        <div className="text-center space-y-4 mb-16">
+    <section className="py-24 relative overflow-hidden">
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/30 via-transparent to-slate-900/30"></div>
+      
+      <div className="container mx-auto px-6 relative z-10" ref={setElement}>
+        <div className={`text-center space-y-4 mb-16 transition-all duration-1000 ease-out ${
+          isInView 
+            ? 'opacity-100 translate-y-0' 
+            : 'opacity-0 translate-y-10'
+        }`}>
           <h2 className="text-4xl lg:text-5xl font-bold text-balance">
             Real Stories from Divers Who Saw the Difference
           </h2>
@@ -44,14 +55,22 @@ export function TestimonialsSection() {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-6">
           {testimonials.map((testimonial, index) => (
-            <div key={index} className="space-y-4">
-              <div className="aspect-square overflow-hidden rounded-lg">
+            <div 
+              key={index} 
+              className={`space-y-4 transition-all duration-700 ease-out ${
+                isInView 
+                  ? 'opacity-100 translate-y-0 scale-100' 
+                  : 'opacity-0 translate-y-20 scale-95'
+              }`}
+              style={{ transitionDelay: `${index * 150}ms` }}
+            >
+              <div className="aspect-square overflow-hidden rounded-lg shadow-lg">
                 <Image
                   src={testimonial.image || "/placeholder.svg"}
                   alt={testimonial.author}
                   width={300}
                   height={300}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
                 />
               </div>
               <div className="space-y-2">

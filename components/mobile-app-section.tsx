@@ -16,8 +16,10 @@ export function MobileAppSection() {
   }, [setElement])
 
   return (
-    <section ref={sectionRef} className="py-16 sm:py-24">
-      <div className="container mx-auto px-4 sm:px-6">
+    <section ref={sectionRef} className="py-16 sm:py-24 relative overflow-hidden">
+      {/* Background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-br from-cyan-900/20 via-blue-900/10 to-teal-900/20"></div>
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           <div 
             className={`space-y-6 lg:space-y-8 text-center lg:text-left transition-all duration-1000 ease-out ${
