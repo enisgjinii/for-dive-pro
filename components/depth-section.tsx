@@ -136,14 +136,7 @@ export function DepthTransition({ fromDepth, toDepth, className }: DepthTransiti
         }}
       />
       
-      {/* Transition particles */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="flex space-x-4 opacity-40">
-          <div className="w-2 h-2 bg-white rounded-full animate-bounce" />
-          <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
-          <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.4s' }} />
-        </div>
-      </div>
+
     </div>
   )
 }

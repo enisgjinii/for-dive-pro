@@ -155,7 +155,7 @@ Target: [${cameraData.target?.map(v => (v || 0).toFixed(3)).join(', ')}]`
               fontWeight: '500',
               textShadow: '0 2px 4px rgba(0, 0, 0, 0.8)'
             }}>
-              Loading 3D Model...
+              Loading 3D Model
             </div>
           </div>
         )}

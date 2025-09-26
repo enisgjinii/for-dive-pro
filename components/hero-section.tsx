@@ -45,18 +45,16 @@ export function HeroSection() {
             </p>
           </div>
 
-          <div className="relative flex items-center justify-center min-h-[300px] sm:min-h-[400px] mt-8 lg:mt-0">
-            {/* Placeholder for 3D model space - actual model is now floating/scrolling */}
-            <div className="w-full max-w-sm sm:max-w-lg lg:max-w-2xl h-[300px] sm:h-[400px] bg-gradient-to-br from-blue-900/20 to-cyan-900/20 rounded-xl flex items-center justify-center border-2 border-cyan-400/20 shadow-lg overflow-hidden backdrop-blur-sm">
-              <div className="text-center text-cyan-400/50 px-4">
-                <div className="text-base sm:text-lg font-mono mb-2">3D Model</div>
-                <div className="text-xs sm:text-sm">Scroll to see it move <span className="hidden sm:inline">→</span></div>
-                <div className="flex justify-center mt-4 space-x-2">
-                  <div className="w-2 h-2 sm:w-3 sm:h-3 border-2 border-cyan-400/30 rounded-full animate-pulse"></div>
-                  <div className="w-2 h-2 sm:w-3 sm:h-3 border-2 border-cyan-400/30 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
-                  <div className="w-2 h-2 sm:w-3 sm:h-3 border-2 border-cyan-400/30 rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
-                </div>
-              </div>
+          <div 
+            className={`relative flex items-center justify-center min-h-[300px] sm:min-h-[400px] mt-8 lg:mt-0 transition-all duration-1000 ease-out ${
+              isInView 
+                ? 'opacity-100 translate-x-0' 
+                : 'opacity-0 translate-x-20'
+            }`}
+          >
+            {/* 3D Model Canvas */}
+            <div className="w-full max-w-sm sm:max-w-lg lg:max-w-2xl h-[300px] sm:h-[400px] rounded-xl overflow-hidden">
+              <DiveproMaskCanvas />
             </div>
           </div>
         </div>
