@@ -1,6 +1,6 @@
 'use client'
 
-import { DiveproMaskCanvas } from './DiveproMaskCanvas'
+import { HeroModelView } from './HeroModelView'
 import { useElementInView } from './hooks/use-scroll-animation'
 import { useEffect, useRef } from 'react'
 
@@ -20,8 +20,7 @@ export function HeroSection() {
       data-section="hero" 
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
     >
-      {/* Simple overlay - no duplicate background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black/60"></div>
+      {/* Remove the overlay to make the section fully transparent */}
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 lg:pt-0 relative z-10">
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 xl:gap-20 items-center min-h-screen lg:min-h-0">
@@ -38,22 +37,7 @@ export function HeroSection() {
               <span className="block text-cyan-400">Sea Better.</span>
               <span className="block">Stay Safer.</span>
             </h1>
-            <p className="text-lg sm:text-xl lg:text-2xl text-white/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              Your vitals, dive data & insights seamlessly projected, without breaking your flow.
-              <span className="block mt-2 text-cyan-400/90 font-medium">
-                Always visible. Never in your way.
-              </span>
-            </p>
-            
-            {/* Simplified CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <button className="px-8 py-4 bg-cyan-500 hover:bg-cyan-400 text-white font-semibold rounded-lg transition-colors duration-200">
-                Explore Features
-              </button>
-              <button className="px-8 py-4 border-2 border-white/30 hover:border-white/60 text-white font-semibold rounded-lg transition-colors duration-200 hover:bg-white/10">
-                Watch Demo
-              </button>
-            </div>
+            {/* Removed the paragraph and buttons as requested */}
           </div>
 
           {/* Simplified 3D Model Section */}
@@ -64,7 +48,7 @@ export function HeroSection() {
           >
             {/* Simple 3D Model Canvas */}
             <div className="relative w-full max-w-md sm:max-w-lg lg:max-w-xl h-[400px] sm:h-[500px] lg:h-[600px] rounded-2xl overflow-hidden">
-              <DiveproMaskCanvas />
+              <HeroModelView />
             </div>
           </div>
         </div>

@@ -1,8 +1,7 @@
 export function Footer() {
   return (
     <footer className="relative py-16 sm:py-20 lg:py-24 overflow-hidden">
-      {/* Simple dark overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-blue-900/70 to-blue-800/50"></div>
+      {/* Remove the dark overlay to make the section fully transparent */}
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-12 lg:mb-16">

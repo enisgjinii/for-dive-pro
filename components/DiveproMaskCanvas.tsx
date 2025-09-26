@@ -2,8 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { Scene, Engine, ArcRotateCamera, HemisphericLight, Vector3, MeshBuilder, SceneLoader, AbstractMesh } from '@babylonjs/core'
-import { OBJFileLoader } from '@babylonjs/loaders/OBJ'
-import '@babylonjs/loaders/OBJ'
+import '@babylonjs/loaders/glTF'
 
 interface DebugInfo {
   camera: {
@@ -32,13 +31,22 @@ function SceneComponent({ setIsLoading, setDebugInfo }: {
   useEffect(() => {
     if (!canvasRef.current) return
 
-    // Create engine
-    const engine = new Engine(canvasRef.current, true)
+    // Create engine with performance optimizations
+    const engine = new Engine(canvasRef.current, true, {
+      preserveDrawingBuffer: true,
+      stencil: true,
+      antialias: true,
+      adaptToDeviceRatio: true
+    })
     engineRef.current = engine
 
     // Create scene
     const scene = new Scene(engine)
     sceneRef.current = scene
+
+    // Optimize scene
+    scene.blockMaterialDirtyMechanism = true
+    scene.useConstantAnimationDeltaTime = true
 
     // Create camera with adjusted position for better framing
     const camera = new ArcRotateCamera(
@@ -50,10 +58,16 @@ function SceneComponent({ setIsLoading, setDebugInfo }: {
       scene
     )
 
-    // Attach camera controls
+    // Attach camera controls with better UX settings
     camera.attachControl(canvasRef.current, true)
     camera.setTarget(Vector3.Zero()) // Target the center where mask is positioned
     
+    // Configure camera behavior for better UX
+    camera.lowerRadiusLimit = 5;    // Minimum zoom distance
+    camera.upperRadiusLimit = 100;  // Maximum zoom distance
+    camera.wheelDeltaPercentage = 0.01; // Smooth zooming
+    camera.pinchDeltaPercentage = 0.01; // Smooth pinch zooming on touch devices
+
     // Add camera change listeners for debug updates
     scene.onBeforeRenderObservable.add(() => {
       // Update debug info on each frame for real-time updates
@@ -79,8 +93,12 @@ function SceneComponent({ setIsLoading, setDebugInfo }: {
     const light = new HemisphericLight('light', new Vector3(0, 1, 0), scene)
     light.intensity = 0.7
 
-    // Load the OBJ model
-    SceneLoader.ImportMeshAsync('', '/models/', 'Divepro_Mask.obj', scene).then((result) => {
+    // Optimize rendering
+    scene.freezeActiveMeshes()
+    scene.autoClear = false // Improve performance by not clearing the color buffer
+
+    // Load the GLB model
+    SceneLoader.ImportMeshAsync('', '/models/', '3D_Model.glb', scene).then((result) => {
       if (result.meshes.length > 0) {
         const mask = result.meshes[0]
         maskRef.current = mask
@@ -91,10 +109,17 @@ function SceneComponent({ setIsLoading, setDebugInfo }: {
         
         // Set custom rotation: X=90°, Y=0°, Z=90°
         mask.rotation = new Vector3(Math.PI/2, 0, Math.PI/2)
+        
+        // Optimize model
+        mask.freezeWorldMatrix()
+        mask.doNotSyncBoundingInfo = true
+        
+        // Make model respond to pointer events
+        mask.isPickable = true;
       }
       setIsLoading(false) // Model loaded successfully
     }).catch((error) => {
-      console.error('Error loading OBJ model:', error)
+      console.error('Error loading GLB model:', error)
       // Create a fallback sphere if model fails to load
       const sphere = MeshBuilder.CreateSphere('sphere', { diameter: 2 }, scene)
       sphere.position = Vector3.Zero()
@@ -102,10 +127,18 @@ function SceneComponent({ setIsLoading, setDebugInfo }: {
       setIsLoading(false) // Fallback model created
     })
 
-    // Start render loop
-    engine.runRenderLoop(() => {
-      scene.render()
-    })
+    // Start render loop with FPS limiting for better performance
+    let lastTime = 0
+    const renderLoop = () => {
+      const currentTime = performance.now()
+      // Only render at 30fps for better performance
+      if (currentTime - lastTime > 33) {
+        scene.render()
+        lastTime = currentTime
+      }
+      engine.runRenderLoop(renderLoop)
+    }
+    renderLoop()
 
     // Handle resize
     const handleResize = () => {
@@ -120,7 +153,7 @@ function SceneComponent({ setIsLoading, setDebugInfo }: {
     }
   }, [])
 
-  return <canvas ref={canvasRef} style={{ width: '100%', height: '100%' }} />
+  return <canvas ref={canvasRef} style={{ width: '100%', height: '100%', cursor: 'grab' }} />
 }
 
 export function DiveproMaskCanvas() {

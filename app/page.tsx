@@ -10,7 +10,7 @@ import { DepthSection, DepthTransition } from "@/components/depth-section"
 export default function Home() {
   return (
     <main className="relative">
-      {/* Fixed background image that stays in place */}
+      {/* Fixed background image that stays in place with a slight dark overlay */}
       <div 
         className="fixed inset-0 bg-cover bg-center bg-no-repeat z-0"
         style={{
@@ -18,6 +18,8 @@ export default function Home() {
           backgroundAttachment: 'fixed',
         }}
       />
+      {/* Add a slight dark overlay to make the image darker */}
+      <div className="fixed inset-0 bg-black/80 z-0"></div>
       
       <Navigation />
       

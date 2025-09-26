@@ -1,6 +1,6 @@
 'use client'
 
-import { DiveproMaskCanvas } from './DiveproMaskCanvas'
+import { TestimonialsModelView } from './TestimonialsModelView'
 import { useElementInView } from './hooks/use-scroll-animation'
 
 export function TestimonialsSection() {
@@ -8,8 +8,7 @@ export function TestimonialsSection() {
   
   return (
     <section className="min-h-screen relative overflow-hidden flex items-center justify-center">
-      {/* Simple dark overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-900/70 via-gray-900/80 to-black/90"></div>
+      {/* Remove the dark overlay to make the section fully transparent */}
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10" ref={setElement}>
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
@@ -64,7 +63,7 @@ export function TestimonialsSection() {
           }`}>
             {/* Main AR mask container */}
             <div className="relative w-full max-w-lg h-[500px] lg:h-[600px] rounded-2xl overflow-hidden">
-              <DiveproMaskCanvas />
+              <TestimonialsModelView />
               
               {/* Simple AR interface overlays */}
               <div className="absolute inset-0 pointer-events-none">

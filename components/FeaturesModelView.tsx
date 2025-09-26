@@ -1,0 +1,28 @@
+"use client"
+
+import { Vector3 } from '@babylonjs/core'
+import { BaseDiveproModel } from './BaseDiveproModel'
+
+export function FeaturesModelView() {
+  // Camera position from left side
+  const cameraPosition = {
+    alpha: 4.712, // 270° (left side)
+    beta: 1.571, // 90° (level)
+    radius: 10.0
+  }
+
+  const modelRotation = new Vector3(Math.PI/2, 0, Math.PI/2) // X=90°, Y=0°, Z=90°
+  const modelPosition = Vector3.Zero()
+  const modelScale = new Vector3(1.8, 1.8, 1.8) // Slightly smaller
+
+  return (
+    <BaseDiveproModel
+      cameraPosition={cameraPosition}
+      modelRotation={modelRotation}
+      modelPosition={modelPosition}
+      modelScale={modelScale}
+      showDebug={false}
+      enableMouseControls={true} // Enable mouse controls for interactivity
+    />
+  )
+}

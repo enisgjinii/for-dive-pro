@@ -17,8 +17,7 @@ export function MobileAppSection() {
 
   return (
     <section ref={sectionRef} className="min-h-screen py-16 sm:py-24 relative overflow-hidden flex items-center justify-center">
-      {/* Simple gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-cyan-900/50 via-blue-800/40 to-teal-900/60"></div>
+      {/* Remove the gradient overlay to make the section fully transparent */}
       
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
