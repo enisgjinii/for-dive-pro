@@ -1,8 +1,9 @@
 "use client"
 
 import { useState, useRef, useEffect } from 'react'
-import { Scene, Engine, ArcRotateCamera, HemisphericLight, Vector3, MeshBuilder, SceneLoader, AbstractMesh } from '@babylonjs/core'
+import { Scene, Engine, ArcRotateCamera, HemisphericLight, Vector3, MeshBuilder, SceneLoader, AbstractMesh, BoundingBox, FramingBehavior } from '@babylonjs/core'
 import '@babylonjs/loaders/glTF'
+import { fitMeshToView } from '@/lib/fitToView'
 
 interface DebugInfo {
   camera: {
@@ -27,7 +28,8 @@ interface BaseDiveproModelProps {
   showDebug?: boolean
   enableMouseControls?: boolean
   onModelLoad?: () => void
-  sectionId?: string // Add section identifier
+  sectionId?: string
+  fitToView?: boolean // New prop to enable auto-fitting
 }
 
 // Keep track of instances to show debug info only for the first one
@@ -42,7 +44,8 @@ export function BaseDiveproModel({
   showDebug = false,
   enableMouseControls = true,
   onModelLoad,
-  sectionId = "default"
+  sectionId = "default",
+  fitToView = true // Enable auto-fitting by default
 }: BaseDiveproModelProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [debugInfo, setDebugInfo] = useState<DebugInfo | null>(null)
@@ -51,6 +54,9 @@ export function BaseDiveproModel({
   const sceneRef = useRef<Scene | null>(null)
   const maskRef = useRef<AbstractMesh | null>(null)
   const cameraRef = useRef<ArcRotateCamera | null>(null)
+  const lastSizeRef = useRef<{ w: number; h: number } | null>(null)
+  const resizeTimerRef = useRef<number | null>(null)
+  const interactingRef = useRef(false)
   
   // Only show debug for the first instance or if explicitly requested for this section
   const isDebugEnabled = useRef(showDebug && (instanceCount === 0 || sectionId === "hero")).current;
@@ -66,6 +72,19 @@ export function BaseDiveproModel({
       debugInstances.delete(sectionId);
     };
   }, [sectionId]);
+
+  // Function to fit the model to the camera view
+  const fitModelToView = (mesh: AbstractMesh, camera: ArcRotateCamera, smooth = true) => {
+    if (!mesh || !camera || !engineRef.current) return;
+    // Use our deterministic fit using the hierarchy bounding box
+    fitMeshToView(mesh, camera, engineRef.current, { padding: 1.2, lerp: smooth ? 0.25 : 0, minRadius: 0.2, maxRadius: 2000 })
+  }
+
+  // Fit without altering model scaling; rely on camera radius for visual size
+  const fitWithoutRescale = (mesh: AbstractMesh, camera: ArcRotateCamera) => {
+    if (!engineRef.current) return
+    fitMeshToView(mesh, camera, engineRef.current, { padding: 1.2, lerp: 0.2, minRadius: 0.2, maxRadius: 2000 })
+  }
 
   useEffect(() => {
     if (!canvasRef.current) return
@@ -147,9 +166,15 @@ export function BaseDiveproModel({
         maskRef.current = mask
         
         // Apply custom transformations or defaults
-        mask.scaling = modelScale || new Vector3(2, 2, 2)
+  mask.scaling = modelScale || new Vector3(1.2, 1.2, 1.2) // Slightly smaller default scale
         mask.position = modelPosition || Vector3.Zero()
         mask.rotation = modelRotation || new Vector3(Math.PI/2, 0, Math.PI/2)
+        
+        // If fitToView is enabled, automatically fit the model to the camera view
+        if (fitToView && camera) {
+          // Fit after load; no model rescaling
+          fitWithoutRescale(mask, camera)
+        }
         
         // Optimize model
         mask.freezeWorldMatrix()
@@ -173,32 +198,66 @@ export function BaseDiveproModel({
       if (onModelLoad) onModelLoad()
     })
 
-    // Start render loop with optimizations
+    // Start render loop with FPS limiting for better performance
     let lastTime = 0
-    const renderLoop = () => {
+    engine.runRenderLoop(() => {
       const currentTime = performance.now()
-      // Only render at 30fps for better performance
       if (currentTime - lastTime > 33) {
         scene.render()
         lastTime = currentTime
       }
-      engine.runRenderLoop(renderLoop)
-    }
-    renderLoop()
+    })
 
     // Handle resize
+    // Track last canvas size for meaningful refits only
+    lastSizeRef.current = {
+      w: engine.getRenderWidth(),
+      h: engine.getRenderHeight()
+    }
+
+    // user interaction guard
+    const markInteracting = () => {
+      interactingRef.current = true
+      window.clearTimeout(resizeTimerRef.current as any)
+      resizeTimerRef.current = window.setTimeout(() => {
+        interactingRef.current = false
+      }, 400) // 400ms after last interaction
+    }
+    canvasRef.current.addEventListener('mousedown', markInteracting)
+    canvasRef.current.addEventListener('wheel', markInteracting, { passive: true })
+    canvasRef.current.addEventListener('touchstart', markInteracting, { passive: true })
+
     const handleResize = () => {
       engine.resize()
+      if (!fitToView || !maskRef.current || !cameraRef.current) return
+      if (interactingRef.current) return
+      const newW = engine.getRenderWidth()
+      const newH = engine.getRenderHeight()
+      const last = lastSizeRef.current
+      lastSizeRef.current = { w: newW, h: newH }
+      if (!last) {
+        fitModelToView(maskRef.current, cameraRef.current, true)
+        return
+      }
+      const dw = Math.abs(newW - last.w)
+      const dh = Math.abs(newH - last.h)
+      if (dw > 40 || dh > 40) {
+        // Meaningful resize (breakpoint or rotation), refit
+        fitModelToView(maskRef.current, cameraRef.current, true)
+      }
     }
     window.addEventListener('resize', handleResize)
 
     // Cleanup
     return () => {
       window.removeEventListener('resize', handleResize)
-      scene.dispose()
-      engine.dispose()
+  canvasRef.current?.removeEventListener('mousedown', markInteracting)
+  canvasRef.current?.removeEventListener('wheel', markInteracting)
+  canvasRef.current?.removeEventListener('touchstart', markInteracting)
+  scene.dispose()
+  engine.dispose()
     }
-  }, [cameraPosition, modelRotation, modelPosition, modelScale, onModelLoad, isDebugEnabled, enableMouseControls])
+  }, [cameraPosition, modelRotation, modelPosition, modelScale, onModelLoad, isDebugEnabled, enableMouseControls, fitToView])
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>

@@ -13,7 +13,7 @@ export function TestimonialsModelView() {
 
   const modelRotation = new Vector3(Math.PI/2, 0, Math.PI/2) // X=90°, Y=0°, Z=90°
   const modelPosition = Vector3.Zero()
-  const modelScale = new Vector3(1.8, 1.8, 1.8) // Slightly smaller
+  const modelScale = new Vector3(1.2, 1.2, 1.2) // Slightly smaller for better framing
 
   return (
     <BaseDiveproModel
@@ -23,7 +23,8 @@ export function TestimonialsModelView() {
       modelPosition={modelPosition}
       modelScale={modelScale}
       showDebug={false}
-      enableMouseControls={true} // Enable mouse controls for interactivity
+      enableMouseControls={true}
+      fitToView={true} // Enable auto-fitting
     />
   )
 }

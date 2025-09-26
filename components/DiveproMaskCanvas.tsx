@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Scene, Engine, ArcRotateCamera, HemisphericLight, Vector3, MeshBuilder, SceneLoader, AbstractMesh } from '@babylonjs/core'
 import '@babylonjs/loaders/glTF'
+import { fitMeshToView } from '@/lib/fitToView'
 
 interface DebugInfo {
   camera: {
@@ -27,6 +28,10 @@ function SceneComponent({ setIsLoading, setDebugInfo }: {
   const engineRef = useRef<Engine | null>(null)
   const sceneRef = useRef<Scene | null>(null)
   const maskRef = useRef<AbstractMesh | null>(null)
+  const cameraRef = useRef<ArcRotateCamera | null>(null)
+  const lastSizeRef = useRef<{ w: number; h: number } | null>(null)
+  const resizeTimerRef = useRef<number | null>(null)
+  const interactingRef = useRef(false)
 
   useEffect(() => {
     if (!canvasRef.current) return
@@ -57,6 +62,7 @@ function SceneComponent({ setIsLoading, setDebugInfo }: {
       Vector3.Zero(), // target at origin where the mask is positioned
       scene
     )
+    cameraRef.current = camera
 
     // Attach camera controls with better UX settings
     camera.attachControl(canvasRef.current, true)
@@ -103,12 +109,17 @@ function SceneComponent({ setIsLoading, setDebugInfo }: {
         const mask = result.meshes[0]
         maskRef.current = mask
         
-        // Adjust scaling and rotation to match the desired orientation
-        mask.scaling = new Vector3(2, 2, 2)
+        // Adjust scaling and rotation to match the desired orientation (slightly smaller)
+        mask.scaling = new Vector3(1.2, 1.2, 1.2)
         mask.position = Vector3.Zero()
         
         // Set custom rotation: X=90°, Y=0°, Z=90°
         mask.rotation = new Vector3(Math.PI/2, 0, Math.PI/2)
+        
+        // Fit model to view using hierarchy bounding box
+        if (engineRef.current && cameraRef.current) {
+          fitMeshToView(mask, cameraRef.current, engineRef.current, { padding: 1.2 })
+        }
         
         // Optimize model
         mask.freezeWorldMatrix()
@@ -129,27 +140,53 @@ function SceneComponent({ setIsLoading, setDebugInfo }: {
 
     // Start render loop with FPS limiting for better performance
     let lastTime = 0
-    const renderLoop = () => {
+    engine.runRenderLoop(() => {
       const currentTime = performance.now()
-      // Only render at 30fps for better performance
       if (currentTime - lastTime > 33) {
         scene.render()
         lastTime = currentTime
       }
-      engine.runRenderLoop(renderLoop)
-    }
-    renderLoop()
+    })
 
     // Handle resize
+    // Track last canvas size and guard interaction
+    lastSizeRef.current = { w: engine.getRenderWidth(), h: engine.getRenderHeight() }
+    const markInteracting = () => {
+      interactingRef.current = true
+      window.clearTimeout(resizeTimerRef.current as any)
+      resizeTimerRef.current = window.setTimeout(() => { interactingRef.current = false }, 400)
+    }
+    canvasRef.current.addEventListener('mousedown', markInteracting)
+    canvasRef.current.addEventListener('wheel', markInteracting, { passive: true })
+    canvasRef.current.addEventListener('touchstart', markInteracting, { passive: true })
+
     const handleResize = () => {
       engine.resize()
+      if (!maskRef.current || !cameraRef.current) return
+      if (interactingRef.current) return
+      const newW = engine.getRenderWidth()
+      const newH = engine.getRenderHeight()
+      const last = lastSizeRef.current
+      lastSizeRef.current = { w: newW, h: newH }
+      if (!last) {
+        fitMeshToView(maskRef.current, cameraRef.current, engine, { padding: 1.2, lerp: 0.25 })
+        return
+      }
+      const dw = Math.abs(newW - last.w)
+      const dh = Math.abs(newH - last.h)
+      if (dw > 40 || dh > 40) {
+        fitMeshToView(maskRef.current, cameraRef.current, engine, { padding: 1.2, lerp: 0.25 })
+      }
     }
     window.addEventListener('resize', handleResize)
 
     // Cleanup
     return () => {
       window.removeEventListener('resize', handleResize)
-      engine.dispose()
+  canvasRef.current?.removeEventListener('mousedown', markInteracting)
+  canvasRef.current?.removeEventListener('wheel', markInteracting)
+  canvasRef.current?.removeEventListener('touchstart', markInteracting)
+  engine.dispose()
     }
   }, [])
 
