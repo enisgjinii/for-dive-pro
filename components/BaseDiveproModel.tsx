@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect } from 'react'
-import { Scene, Engine, ArcRotateCamera, HemisphericLight, Vector3, MeshBuilder, SceneLoader, AbstractMesh, BoundingBox, FramingBehavior } from '@babylonjs/core'
+import { Scene, Engine, ArcRotateCamera, HemisphericLight, Vector3, MeshBuilder, SceneLoader, AbstractMesh, BoundingBox, FramingBehavior, Color4 } from '@babylonjs/core'
 import '@babylonjs/loaders/glTF'
 import { fitMeshToView } from '@/lib/fitToView'
 
@@ -93,6 +93,8 @@ export function BaseDiveproModel({
     const engine = new Engine(canvasRef.current, true, {
       preserveDrawingBuffer: true,
       stencil: true,
+      // Enable alpha so the canvas can be transparent without disabling autoClear
+      alpha: true,
       antialias: true,
       adaptToDeviceRatio: true
     })
@@ -101,6 +103,8 @@ export function BaseDiveproModel({
     // Create scene
     const scene = new Scene(engine)
     sceneRef.current = scene
+    // Keep background transparent but still clear the frame each render
+    scene.clearColor = new Color4(0, 0, 0, 0)
     
     // Optimize scene
     scene.blockMaterialDirtyMechanism = true
@@ -155,9 +159,11 @@ export function BaseDiveproModel({
     const light = new HemisphericLight('light', new Vector3(0, 1, 0), scene)
     light.intensity = 0.7
 
-    // Optimize rendering
-    scene.freezeActiveMeshes()
-    scene.autoClear = false
+  // Optimize rendering
+  scene.freezeActiveMeshes()
+  // Ensure the frame is cleared every render to avoid "ghosting" while interacting
+  scene.autoClear = true
+  scene.autoClearDepthAndStencil = true
 
     // Load the GLB model with optimizations
     SceneLoader.ImportMeshAsync('', '/models/', '3D_Model.glb', scene).then((result) => {
