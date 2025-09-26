@@ -13,10 +13,15 @@ interface CameraData {
   target: number[];
 }
 
-function SceneComponent({ setCameraData, setIsLoading }: { setCameraData: (data: CameraData) => void, setIsLoading: (loading: boolean) => void }) {
+function SceneComponent({ setCameraData, setIsLoading, onCameraUpdate }: { 
+  setCameraData: (data: CameraData) => void, 
+  setIsLoading: (loading: boolean) => void,
+  onCameraUpdate?: (camera: any) => void
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<Engine | null>(null)
   const sceneRef = useRef<Scene | null>(null)
+  const cameraRef = useRef<any>(null)
 
   useEffect(() => {
     if (!canvasRef.current) return
@@ -32,16 +37,24 @@ function SceneComponent({ setCameraData, setIsLoading }: { setCameraData: (data:
     // Create camera with default position
     const camera = new ArcRotateCamera(
       'camera',
-      4.73, // alpha (rotation around Y axis)
-      3.13, // beta (rotation around X axis)
-      9.88, // radius (zoom/distance)
-      Vector3.Zero(),
+      7.939, // alpha (rotation around Y axis)
+      0.010, // beta (rotation around X axis)
+      760.132, // radius (zoom/distance)
+      new Vector3(67.306, 147.122, 4.014),
       scene
     )
     
     // Attach camera controls
     camera.attachControl(canvasRef.current, true)
-    camera.setTarget(Vector3.Zero())
+    camera.setTarget(new Vector3(67.306, 147.122, 4.014))
+    
+    // Store camera reference
+    cameraRef.current = camera
+    
+    // Pass camera reference to parent
+    if (onCameraUpdate) {
+      onCameraUpdate(camera)
+    }
     
     // Create light
     const light = new HemisphericLight('light', new Vector3(0, 1, 0), scene)
@@ -102,12 +115,34 @@ function SceneComponent({ setCameraData, setIsLoading }: { setCameraData: (data:
 
 export function DiveproMaskCanvas() {
   const [cameraData, setCameraData] = useState<CameraData>({
-    position: [0.00, -9.88, -0.10],
-    rotation: [4.73, 3.13, 0.00],
-    zoom: 9.88,
-    target: [0.00, 0.00, 0.00]
+    position: [66.662, 907.216, 11.587],
+    rotation: [7.939, 0.010, 0.000],
+    zoom: 760.132,
+    target: [67.306, 147.122, 4.014]
   })
   const [isLoading, setIsLoading] = useState(true)
+  const [showControls, setShowControls] = useState(false)
+  const cameraRef = useRef<any>(null)
+  
+  const updateCamera = (newData: Partial<CameraData>) => {
+    if (!cameraRef.current) return
+    
+    const camera = cameraRef.current
+    const updatedData = { ...cameraData, ...newData }
+    
+    if (newData.rotation) {
+      camera.alpha = newData.rotation[0]
+      camera.beta = newData.rotation[1]
+    }
+    if (newData.zoom) {
+      camera.radius = newData.zoom
+    }
+    if (newData.target) {
+      camera.setTarget(new Vector3(newData.target[0], newData.target[1], newData.target[2]))
+    }
+    
+    setCameraData(updatedData)
+  }
 
   const copyToClipboard = () => {
     const data = `Camera Data:
@@ -127,7 +162,11 @@ Target: [${cameraData.target?.map(v => (v || 0).toFixed(3)).join(', ')}]`
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
       <div style={{ width: '100%', height: '100%' }}>
-        <SceneComponent setCameraData={setCameraData} setIsLoading={setIsLoading} />
+        <SceneComponent 
+          setCameraData={setCameraData} 
+          setIsLoading={setIsLoading}
+          onCameraUpdate={(camera) => { cameraRef.current = camera }}
+        />
         {isLoading && (
           <div style={{
             position: 'absolute',
@@ -164,24 +203,154 @@ Target: [${cameraData.target?.map(v => (v || 0).toFixed(3)).join(', ')}]`
         position: 'absolute',
         top: 8,
         right: 8,
-        background: 'rgba(0,0,0,0.8)',
+        background: 'rgba(0,0,0,0.9)',
         color: '#fff',
         padding: '12px',
         borderRadius: 8,
         fontSize: 11,
         zIndex: 10,
-        maxWidth: '250px',
+        maxWidth: '280px',
         fontFamily: 'monospace'
       }}>
-        <div style={{ marginBottom: '8px', fontWeight: 'bold' }}>Camera Data:</div>
-        <div>Pos: [{cameraData.position?.map(v => (v || 0).toFixed(2)).join(', ')}]</div>
-        <div>Rot: [{cameraData.rotation?.map(v => (v || 0).toFixed(2)).join(', ')}]</div>
-        <div>Zoom: {(cameraData.zoom || 0).toFixed(2)}</div>
-        <div>Target: [{cameraData.target?.map(v => (v || 0).toFixed(2)).join(', ')}]</div>
-        <div style={{ marginTop: '8px', fontWeight: 'bold' }}>Model Rotation:</div>
-        <div>x: {(modelRotation[0] || 0).toFixed(2)}</div>
-        <div>y: {(modelRotation[1] || 0).toFixed(2)}</div>
-        <div>z: {(modelRotation[2] || 0).toFixed(2)}</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <div style={{ fontWeight: 'bold' }}>Camera Controls</div>
+          <button
+            onClick={() => setShowControls(!showControls)}
+            style={{
+              background: 'rgba(255,255,255,0.2)',
+              color: 'white',
+              border: 'none',
+              borderRadius: 3,
+              padding: '2px 6px',
+              cursor: 'pointer',
+              fontSize: 9
+            }}
+          >
+            {showControls ? 'Hide' : 'Edit'}
+          </button>
+        </div>
+        
+        {!showControls ? (
+          <div>
+            <div>Pos: [{cameraData.position?.map(v => (v || 0).toFixed(2)).join(', ')}]</div>
+            <div>Rot: [{cameraData.rotation?.map(v => (v || 0).toFixed(2)).join(', ')}]</div>
+            <div>Zoom: {(cameraData.zoom || 0).toFixed(2)}</div>
+            <div>Target: [{cameraData.target?.map(v => (v || 0).toFixed(2)).join(', ')}]</div>
+            <div style={{ marginTop: '8px', fontWeight: 'bold' }}>Model Rotation:</div>
+            <div>x: {(modelRotation[0] || 0).toFixed(2)}</div>
+            <div>y: {(modelRotation[1] || 0).toFixed(2)}</div>
+            <div>z: {(modelRotation[2] || 0).toFixed(2)}</div>
+          </div>
+        ) : (
+          <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+            <div style={{ marginBottom: '8px' }}>
+              <div style={{ fontSize: 10, marginBottom: '4px' }}>Rotation (Alpha, Beta):</div>
+              <div style={{ display: 'flex', gap: '4px' }}>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={cameraData.rotation[0].toFixed(2)}
+                  onChange={(e) => updateCamera({ rotation: [parseFloat(e.target.value), cameraData.rotation[1], 0] })}
+                  style={{
+                    width: '60px',
+                    padding: '2px',
+                    fontSize: '9px',
+                    background: 'rgba(255,255,255,0.1)',
+                    border: '1px solid rgba(255,255,255,0.3)',
+                    color: 'white',
+                    borderRadius: '2px'
+                  }}
+                />
+                <input
+                  type="number"
+                  step="0.01"
+                  value={cameraData.rotation[1].toFixed(2)}
+                  onChange={(e) => updateCamera({ rotation: [cameraData.rotation[0], parseFloat(e.target.value), 0] })}
+                  style={{
+                    width: '60px',
+                    padding: '2px',
+                    fontSize: '9px',
+                    background: 'rgba(255,255,255,0.1)',
+                    border: '1px solid rgba(255,255,255,0.3)',
+                    color: 'white',
+                    borderRadius: '2px'
+                  }}
+                />
+              </div>
+            </div>
+            
+            <div style={{ marginBottom: '8px' }}>
+              <div style={{ fontSize: 10, marginBottom: '4px' }}>Zoom:</div>
+              <input
+                type="number"
+                step="1"
+                value={cameraData.zoom.toFixed(2)}
+                onChange={(e) => updateCamera({ zoom: parseFloat(e.target.value) })}
+                style={{
+                  width: '100px',
+                  padding: '2px',
+                  fontSize: '9px',
+                  background: 'rgba(255,255,255,0.1)',
+                  border: '1px solid rgba(255,255,255,0.3)',
+                  color: 'white',
+                  borderRadius: '2px'
+                }}
+              />
+            </div>
+            
+            <div style={{ marginBottom: '8px' }}>
+              <div style={{ fontSize: 10, marginBottom: '4px' }}>Target (X, Y, Z):</div>
+              <div style={{ display: 'flex', gap: '2px', flexWrap: 'wrap' }}>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={cameraData.target[0].toFixed(2)}
+                  onChange={(e) => updateCamera({ target: [parseFloat(e.target.value), cameraData.target[1], cameraData.target[2]] })}
+                  style={{
+                    width: '50px',
+                    padding: '2px',
+                    fontSize: '9px',
+                    background: 'rgba(255,255,255,0.1)',
+                    border: '1px solid rgba(255,255,255,0.3)',
+                    color: 'white',
+                    borderRadius: '2px'
+                  }}
+                />
+                <input
+                  type="number"
+                  step="0.1"
+                  value={cameraData.target[1].toFixed(2)}
+                  onChange={(e) => updateCamera({ target: [cameraData.target[0], parseFloat(e.target.value), cameraData.target[2]] })}
+                  style={{
+                    width: '50px',
+                    padding: '2px',
+                    fontSize: '9px',
+                    background: 'rgba(255,255,255,0.1)',
+                    border: '1px solid rgba(255,255,255,0.3)',
+                    color: 'white',
+                    borderRadius: '2px'
+                  }}
+                />
+                <input
+                  type="number"
+                  step="0.1"
+                  value={cameraData.target[2].toFixed(2)}
+                  onChange={(e) => updateCamera({ target: [cameraData.target[0], cameraData.target[1], parseFloat(e.target.value)] })}
+                  style={{
+                    width: '50px',
+                    padding: '2px',
+                    fontSize: '9px',
+                    background: 'rgba(255,255,255,0.1)',
+                    border: '1px solid rgba(255,255,255,0.3)',
+                    color: 'white',
+                    borderRadius: '2px'
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+        
         <button
           onClick={copyToClipboard}
           style={{
@@ -192,7 +361,8 @@ Target: [${cameraData.target?.map(v => (v || 0).toFixed(3)).join(', ')}]`
             border: 'none',
             borderRadius: 4,
             cursor: 'pointer',
-            fontSize: 10
+            fontSize: 10,
+            width: '100%'
           }}
         >
           Copy Data
