@@ -42,8 +42,8 @@ export function HeroSection() {
 
           {/* Simplified 3D Model Section */}
           <div 
-            className={`relative flex items-center justify-center min-h-[400px] sm:min-h-[500px] lg:min-h-[600px] transition-opacity duration-500 ${
-              isInView ? 'opacity-100' : 'opacity-0'
+            className={`relative flex items-center justify-center min-h-[400px] sm:min-h-[500px] lg:min-h-[600px] transition-all duration-700 ease-out ${
+              isInView ? 'opacity-100 translate-x-0 scale-100' : 'opacity-0 translate-x-20 scale-95'
             }`}
           >
             {/* Simple 3D Model Canvas */}

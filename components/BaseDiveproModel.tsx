@@ -25,12 +25,14 @@ interface BaseDiveproModelProps {
   modelPosition?: Vector3
   modelScale?: Vector3
   showDebug?: boolean
-  enableMouseControls?: boolean // New prop for mouse controls
+  enableMouseControls?: boolean
   onModelLoad?: () => void
+  sectionId?: string // Add section identifier
 }
 
 // Keep track of instances to show debug info only for the first one
 let instanceCount = 0;
+const debugInstances = new Set<string>();
 
 export function BaseDiveproModel({
   cameraPosition,
@@ -38,8 +40,9 @@ export function BaseDiveproModel({
   modelPosition,
   modelScale,
   showDebug = false,
-  enableMouseControls = true, // Enable mouse controls by default
-  onModelLoad
+  enableMouseControls = true,
+  onModelLoad,
+  sectionId = "default"
 }: BaseDiveproModelProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [debugInfo, setDebugInfo] = useState<DebugInfo | null>(null)
@@ -48,17 +51,21 @@ export function BaseDiveproModel({
   const sceneRef = useRef<Scene | null>(null)
   const maskRef = useRef<AbstractMesh | null>(null)
   const cameraRef = useRef<ArcRotateCamera | null>(null)
-  const isDebugEnabled = useRef(showDebug && instanceCount === 0).current;
+  
+  // Only show debug for the first instance or if explicitly requested for this section
+  const isDebugEnabled = useRef(showDebug && (instanceCount === 0 || sectionId === "hero")).current;
   
   // Increment instance count on mount
   useEffect(() => {
     instanceCount++;
+    debugInstances.add(sectionId);
     
     // Cleanup function to decrement on unmount
     return () => {
       instanceCount = Math.max(0, instanceCount - 1);
+      debugInstances.delete(sectionId);
     };
-  }, []);
+  }, [sectionId]);
 
   useEffect(() => {
     if (!canvasRef.current) return
@@ -68,7 +75,7 @@ export function BaseDiveproModel({
       preserveDrawingBuffer: true,
       stencil: true,
       antialias: true,
-      adaptToDeviceRatio: true // Optimize for device pixel ratio
+      adaptToDeviceRatio: true
     })
     engineRef.current = engine
 
@@ -78,29 +85,29 @@ export function BaseDiveproModel({
     
     // Optimize scene
     scene.blockMaterialDirtyMechanism = true
-    scene.useConstantAnimationDeltaTime = true // Fixed property name
+    scene.useConstantAnimationDeltaTime = true
 
     // Create camera with default or custom position
     const camera = new ArcRotateCamera(
       'camera',
-      cameraPosition?.alpha ?? 3.167, // alpha (rotation around Y axis)
-      cameraPosition?.beta ?? 1.502, // beta (rotation around X axis)
-      cameraPosition?.radius ?? 12.468, // radius (zoom/distance)
-      Vector3.Zero(), // target at origin
+      cameraPosition?.alpha ?? 3.167,
+      cameraPosition?.beta ?? 1.502,
+      cameraPosition?.radius ?? 12.468,
+      Vector3.Zero(),
       scene
     )
     cameraRef.current = camera
 
     // Attach camera controls only if mouse controls are enabled
     if (enableMouseControls) {
-      camera.attachControl(canvasRef.current, true) // Enable user control for better interactivity
+      camera.attachControl(canvasRef.current, true)
       camera.setTarget(Vector3.Zero())
       
       // Configure camera behavior for better UX
-      camera.lowerRadiusLimit = 5;    // Minimum zoom distance
-      camera.upperRadiusLimit = 100;  // Maximum zoom distance
-      camera.wheelDeltaPercentage = 0.01; // Smooth zooming
-      camera.pinchDeltaPercentage = 0.01; // Smooth pinch zooming on touch devices
+      camera.lowerRadiusLimit = 5;
+      camera.upperRadiusLimit = 100;
+      camera.wheelDeltaPercentage = 0.01;
+      camera.pinchDeltaPercentage = 0.01;
     }
     
     // Add camera change listeners for debug updates (only if showDebug is true)
@@ -131,7 +138,7 @@ export function BaseDiveproModel({
 
     // Optimize rendering
     scene.freezeActiveMeshes()
-    scene.autoClear = false // Improve performance by not clearing the color buffer
+    scene.autoClear = false
 
     // Load the GLB model with optimizations
     SceneLoader.ImportMeshAsync('', '/models/', '3D_Model.glb', scene).then((result) => {
@@ -233,7 +240,7 @@ export function BaseDiveproModel({
         )}
       </div>
       
-      {/* Debug Panel - only shown for the first instance and if showDebug is true */}
+      {/* Debug Panel - only shown for the first instance or hero section and if showDebug is true */}
       {debugInfo && isDebugEnabled && (
         <div style={{
           position: 'absolute',

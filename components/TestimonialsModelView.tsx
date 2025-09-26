@@ -17,6 +17,7 @@ export function TestimonialsModelView() {
 
   return (
     <BaseDiveproModel
+      sectionId="testimonials"
       cameraPosition={cameraPosition}
       modelRotation={modelRotation}
       modelPosition={modelPosition}

@@ -39,7 +39,7 @@ export function TestimonialsSection() {
             </div>
             
             {/* Simplified AR features */}
-            <div className={`space-y-4 max-w-lg transition-opacity duration-500 ${
+            <div className={`space-y-4 max-w-lg transition-all duration-700 ease-out ${
               isInView ? 'opacity-100' : 'opacity-0'
             }`}>
               <div className="flex items-center space-x-4 p-4 bg-black/20 rounded-lg border border-gray-400/20">
@@ -58,8 +58,8 @@ export function TestimonialsSection() {
           </div>
 
           {/* Right side - Simplified AR diving mask */}
-          <div className={`relative min-h-[500px] lg:min-h-[600px] flex items-center justify-center transition-opacity duration-500 ${
-            isInView ? 'opacity-100' : 'opacity-0'
+          <div className={`relative min-h-[500px] lg:min-h-[600px] flex items-center justify-center transition-all duration-700 ease-out ${
+            isInView ? 'opacity-100 translate-x-0 scale-100' : 'opacity-0 translate-x-20 scale-95'
           }`}>
             {/* Main AR mask container */}
             <div className="relative w-full max-w-lg h-[500px] lg:h-[600px] rounded-2xl overflow-hidden">

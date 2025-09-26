@@ -17,6 +17,7 @@ export function HeroModelView() {
 
   return (
     <BaseDiveproModel
+      sectionId="hero"
       cameraPosition={cameraPosition}
       modelRotation={modelRotation}
       modelPosition={modelPosition}

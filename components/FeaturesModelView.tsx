@@ -17,6 +17,7 @@ export function FeaturesModelView() {
 
   return (
     <BaseDiveproModel
+      sectionId="features"
       cameraPosition={cameraPosition}
       modelRotation={modelRotation}
       modelPosition={modelPosition}

@@ -13,8 +13,8 @@ export function FeaturesSection() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10" ref={setElement}>
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Left side - Simplified diving mask */}
-          <div className={`relative min-h-[500px] lg:min-h-[600px] flex items-center justify-center transition-opacity duration-500 ${
-            isInView ? 'opacity-100' : 'opacity-0'
+          <div className={`relative min-h-[500px] lg:min-h-[600px] flex items-center justify-center transition-all duration-700 ease-out ${
+            isInView ? 'opacity-100 translate-x-0 scale-100' : 'opacity-0 -translate-x-20 scale-95'
           }`}>
             {/* Main mask container */}
             <div className="relative w-full max-w-lg h-[500px] lg:h-[600px] rounded-2xl overflow-hidden">
@@ -54,7 +54,7 @@ export function FeaturesSection() {
             </div>
             
             {/* Simplified vitals display */}
-            <div className={`grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0 lg:ml-auto transition-opacity duration-500 ${
+            <div className={`grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0 lg:ml-auto transition-all duration-700 ease-out ${
               isInView ? 'opacity-100' : 'opacity-0'
             }`}>
               <div className="bg-black/30 rounded-lg p-4 border border-orange-400/30">

@@ -21,6 +21,7 @@ export function DepthSection({
 }: DepthSectionProps) {
   const [scrollY, setScrollY] = useState(0)
   const [isVisible, setIsVisible] = useState(false)
+  const [intersectionRatio, setIntersectionRatio] = useState(0)
   
   const currentLevel = DEPTH_LEVELS[depthLevel] || DEPTH_LEVELS[0]
 
@@ -37,8 +38,11 @@ export function DepthSection({
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsVisible(entry.isIntersecting)
+        setIntersectionRatio(entry.intersectionRatio)
       },
-      { threshold: 0.1 }
+      { 
+        threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0] // More granular thresholds for smoother animations
+      }
     )
 
     const section = document.getElementById(`depth-section-${depthLevel}`)
@@ -51,18 +55,20 @@ export function DepthSection({
 
   const parallaxOffset = enableParallax ? scrollY * parallaxSpeed : 0
 
+  // Calculate opacity based on intersection ratio for smoother transitions
+  const sectionOpacity = Math.min(1, Math.max(0.7, intersectionRatio * 2))
+
   return (
     <section
       id={`depth-section-${depthLevel}`}
       className={cn(
-        "min-h-screen relative overflow-hidden transition-all duration-1000 ease-out",
-        isVisible ? "opacity-100" : "opacity-90",
+        "min-h-screen relative overflow-hidden transition-all duration-700 ease-out",
         className
       )}
       style={{
-        // Remove the background gradient to make sections fully transparent
         backgroundColor: 'transparent',
-        transform: `translateY(${parallaxOffset}px)`
+        transform: `translateY(${parallaxOffset}px)`,
+        opacity: sectionOpacity
       }}
     >
       {/* Remove all depth-specific background effects to ensure transparency */}
@@ -75,7 +81,6 @@ export function DepthSection({
       {/* Depth indicator overlay */}
       <div className="absolute bottom-8 left-8 text-white/60 text-sm font-mono">
         <div>Depth: {currentLevel.depth}</div>
-        {/* Fix the error by using the correct property 'id' instead of 'name' */}
         <div className="text-xs opacity-75">{currentLevel.id}</div>
       </div>
     </section>
@@ -93,10 +98,8 @@ export function DepthTransition({ fromDepth, toDepth, className }: DepthTransiti
   const toLevel = DEPTH_LEVELS[toDepth] || DEPTH_LEVELS[0]
 
   return (
-    <div className={cn("h-32 relative overflow-hidden", className)}>
+    <div className={cn("h-32 relative overflow-hidden transition-all duration-700 ease-in-out", className)}>
       {/* Remove background gradient to maintain transparency */}
-      
-
     </div>
   )
 }
