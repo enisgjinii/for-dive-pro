@@ -170,3 +170,16 @@ DivePro represents the future of diving technology, combining cutting-edge hardw
     <a href="https://v0.app/chat/projects/xHJeN0TTRMA">Continue building on v0.app</a>
   </p>
 </div>
+
+---
+
+## Author & maintainer
+
+**Enis Gjini** — Full-Stack Engineer & founder of [ANEN Builds](https://anenbuilds.com)  
+Kosovo · Available worldwide
+
+I build software for products that don't fit into templates — real-time 3D configurators, custom commerce platforms, business software and AI-powered tools — from the first interface to the infrastructure behind it.
+
+**DivePro — Smart Dive Computer Website** is part of my project portfolio. It is built with Next.js, React, Tailwind, TypeScript. See [AUTHOR.md](AUTHOR.md) for my full profile.
+
+[GitHub](https://github.com/enisgjinii) · [Portfolio](https://enis-gjini.framer.website/) · [ANEN Builds](https://anenbuilds.com) · [LinkedIn](https://linkedin.com/in/enisgjinii) · [hello@enis.dev](mailto:hello@enis.dev)
